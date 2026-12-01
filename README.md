@@ -46,13 +46,30 @@ ng test
 
 ## Running end-to-end tests
 
-For end-to-end (e2e) testing, run:
+Install the browser once and run the frontend tests with:
 
 ```bash
-ng e2e
+npx playwright install chromium
+npm run e2e
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+The API contract tests use the production backend by default. Enable them explicitly:
+
+```powershell
+$env:RUN_API_TESTS = "true"
+npm run e2e -- e2e/api-contracts.spec.ts
+```
+
+You can override the API destination with `API_BASE_URL` when required.
+
+To collect the practice metrics against the production API (20 ICMP packets and 10 HTTP requests by default):
+
+```powershell
+$env:MEASURE_ENDPOINT = "/products"
+npm run measure:web
+```
+
+The JSON evidence is written to `test-results/web-performance.json`. Do not use production credentials or personal data in these tests.
 
 ## Additional Resources
 

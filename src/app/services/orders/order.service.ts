@@ -14,6 +14,16 @@ import {
 import { environment } from '../../../environments/environment';
 
 const API_URL = environment.apiUrl;
+type ApiOrderStatus = 'Procesando' | 'Confirmado' | 'Enviado' | 'En camino' | 'Entregado' | 'Cancelado';
+
+const API_ORDER_STATUS: Record<OrderStatus, ApiOrderStatus> = {
+  [OrderStatus.PROCESANDO]: 'Procesando',
+  [OrderStatus.CONFIRMADO]: 'Confirmado',
+  [OrderStatus.ENVIADO]: 'Enviado',
+  [OrderStatus.EN_CAMINO]: 'En camino',
+  [OrderStatus.ENTREGADO]: 'Entregado',
+  [OrderStatus.CANCELADO]: 'Cancelado',
+};
 
 @Injectable({
   providedIn: 'root',
@@ -165,7 +175,12 @@ export class OrderService {
   updateOrderStatus(orderId: number, data: UpdateTrackingRequest): Observable<any> {
     this.loadingSignal.set(true);
 
-    return this.http.patch(`${API_URL}/orders/${orderId}/tracking`, data).pipe(
+    const request = {
+      ...data,
+      status: API_ORDER_STATUS[data.status],
+    };
+
+    return this.http.patch(`${API_URL}/orders/${orderId}/tracking`, request).pipe(
       tap({
         next: () => {
           this.loadingSignal.set(false);
