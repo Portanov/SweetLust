@@ -1,76 +1,211 @@
-# SweetLust
+﻿# SweetLust
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.16.
+[Español](#español) | [English](#english)
 
-## Development server
+---
 
-To start a local development server, run:
+## Español
 
-```bash
-ng serve
+### Descripción
+
+SweetLust es una SPA de comercio electrónico construida con Angular. Implementa navegación pública, rutas autenticadas para cliente y un módulo administrativo con control de acceso por rol.
+
+### Tecnologías
+
+- Angular 20 (standalone components + lazy loading)
+- TypeScript 5
+- PrimeNG 20 + PrimeIcons
+- Tailwind CSS 4
+- RxJS
+- Lucide Angular
+- OpenLayers + Proj4
+- Chart.js
+- Playwright (E2E)
+- Karma + Jasmine (unit testing)
+
+### Arquitectura
+
+```text
+src/
++- app/
+¦  +- pages/
+¦  ¦  +- public/      # Landing, shop, support, map, etc.
+¦  ¦  +- auth/        # Login y registro
+¦  ¦  +- admin/       # Dashboard, usuarios, pedidos, productos, soporte
+¦  +- layouts/        # PublicLayout y AdminLayout
+¦  +- guards/         # Guards de sesión y rol
+¦  +- services/       # Integración HTTP y lógica de dominio
+¦  +- directives/     # Directivas reutilizables
+¦  +- assets/
+¦     +- models/      # Modelos tipados por dominio
+¦     +- interceptors/# Interceptor de autenticación
+¦     +- themes/      # Configuración de tema PrimeNG
++- environments/      # Configuración por entorno
++- assets/            # Recursos estáticos
+
+e2e/                  # Pruebas E2E y contratos API
+scripts/              # Scripts auxiliares (métricas)
+public/               # Assets públicos
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+### Módulos funcionales
 
-## Code scaffolding
+- **Público**: landing, catálogo, preguntas frecuentes, soporte, mapa.
+- **Cliente autenticado**: carrito, favoritos, perfil, órdenes y detalle de orden.
+- **Administración**: dashboard, gestión de usuarios, pedidos, productos y soporte.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+### Requisitos
 
-```bash
-ng generate component component-name
-```
+- Node.js 20+
+- npm 10+
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+### Ejecución local
 
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+1. Instalar dependencias
 
 ```bash
-ng build
+npm ci
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+2. Iniciar servidor de desarrollo
 
 ```bash
-ng test
+npm run start
 ```
 
-## Running end-to-end tests
+3. Abrir en navegador
 
-Install the browser once and run the frontend tests with:
+```text
+http://localhost:4200
+```
+
+### Build de producción
+
+```bash
+npm run build
+```
+
+Artefactos en `dist/`.
+
+### Scripts disponibles
+
+- `npm run start` — servidor local de desarrollo.
+- `npm run build` — build de producción.
+- `npm run watch` — build incremental en modo desarrollo.
+- `npm run test` — pruebas unitarias.
+- `npm run e2e` — pruebas end-to-end con Playwright.
+- `npm run e2e:report` — reporte de ejecución Playwright.
+- `npm run measure:web` — medición de métricas web (`test-results/web-performance.json`).
+
+### Pruebas
+
+#### Unitarias
+
+```bash
+npm run test
+```
+
+#### E2E
 
 ```bash
 npx playwright install chromium
 npm run e2e
 ```
 
-The API contract tests use the production backend by default. Enable them explicitly:
+#### Contratos API (opcional)
+
+**PowerShell**
 
 ```powershell
 $env:RUN_API_TESTS = "true"
 npm run e2e -- e2e/api-contracts.spec.ts
 ```
 
-You can override the API destination with `API_BASE_URL` when required.
+Variable opcional:
 
-To collect the practice metrics against the production API (20 ICMP packets and 10 HTTP requests by default):
+- `API_BASE_URL` para redirigir el endpoint de pruebas.
 
-```powershell
-$env:MEASURE_ENDPOINT = "/products"
-npm run measure:web
+### Configuración por entorno
+
+En `src/environments/`:
+
+- `environment.ts` (desarrollo)
+- `environment.prod.ts` (producción)
+
+Parámetros usados por la app:
+
+- `apiUrl`
+- `userKey`
+
+---
+
+## English
+
+### Overview
+
+SweetLust is an Angular-based e-commerce SPA. It includes public navigation, authenticated customer routes, and an admin module with role-based access control.
+
+### Technology stack
+
+- Angular 20 (standalone components + lazy loading)
+- TypeScript 5
+- PrimeNG 20 + PrimeIcons
+- Tailwind CSS 4
+- RxJS
+- Lucide Angular
+- OpenLayers + Proj4
+- Chart.js
+- Playwright (E2E)
+- Karma + Jasmine (unit tests)
+
+### Architecture
+
+```text
+src/app/pages/public     -> Public-facing pages
+src/app/pages/auth       -> Authentication pages
+src/app/pages/admin      -> Admin-facing pages
+src/app/layouts          -> Application layouts
+src/app/guards           -> Route/session/role guards
+src/app/services         -> HTTP integration and domain services
+src/app/assets/models    -> Typed domain models
+src/app/assets/interceptors -> HTTP interceptors
+src/environments         -> Environment-specific configuration
 ```
 
-The JSON evidence is written to `test-results/web-performance.json`. Do not use production credentials or personal data in these tests.
+### Local setup
 
-## Additional Resources
+```bash
+npm ci
+npm run start
+```
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+App URL: `http://localhost:4200`
+
+### Production build
+
+```bash
+npm run build
+```
+
+Output folder: `dist/`
+
+### Test commands
+
+```bash
+npm run test
+npx playwright install chromium
+npm run e2e
+```
+
+Optional API contract test (PowerShell):
+
+```powershell
+$env:RUN_API_TESTS = "true"
+npm run e2e -- e2e/api-contracts.spec.ts
+```
+
+Optional variable:
+
+- `API_BASE_URL`
+
+
