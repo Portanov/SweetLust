@@ -99,7 +99,27 @@ Artefactos en `dist/`.
 
 ### Pruebas
 
+La estrategia de pruebas se divide en tres niveles. Cada nivel cubre un tipo diferente de riesgo y puede ejecutarse de forma independiente:
+
+- Validar lógica de componentes/servicios en pruebas unitarias.
+- Verificar navegación, validaciones de formularios y control de acceso en pruebas E2E.
+- Comprobar compatibilidad de contrato con la API backend mediante solicitudes HTTP reales.
+
+| Nivel | Herramienta | Dependencia externa | Propósito |
+| --- | --- | --- | --- |
+| Unitario | Karma + Jasmine | No | Validar unidades Angular de forma aislada. |
+| E2E | Playwright + Chromium | No, utiliza respuestas simuladas para el catálogo | Validar flujos completos desde el navegador. |
+| Contrato API | Playwright API Request | Sí, backend disponible | Validar respuestas HTTP, códigos de estado y reglas básicas del contrato. |
+
+Suites incluidas en `e2e/`:
+
+- `public-navigation.spec.ts`: verifica la carga del catálogo, búsqueda de productos y redirección de rutas protegidas cuando no existe sesión.
+- `authentication-validation.spec.ts`: verifica validaciones de correo, longitud de contraseña, bloqueo de envío inválido y navegación hacia el registro.
+- `api-contracts.spec.ts`: verifica que el endpoint de productos entregue JSON válido, que no incluya campos sensibles en la respuesta y que una solicitud protegida sin credenciales sea rechazada.
+
 #### Unitarias
+
+Cubre el comportamiento de componentes, servicios e integración de módulos Angular. La ejecución usa Karma/Jasmine y está orientada a detectar regresiones en la lógica del frontend sin depender del backend.
 
 ```bash
 npm run test
@@ -107,12 +127,22 @@ npm run test
 
 #### E2E
 
+Ejecuta Playwright sobre Chromium para validar flujos funcionales end-to-end del frontend. La suite intercepta las respuestas del catálogo cuando corresponde, por lo que puede ejecutarse sin disponibilidad del backend.
+
 ```bash
 npx playwright install chromium
 npm run e2e
 ```
 
+Reporte HTML de resultados:
+
+```bash
+npm run e2e:report
+```
+
 #### Contratos API (opcional)
+
+La suite de contratos se ejecuta de forma explícita porque requiere conectividad con un backend disponible. Por defecto, los casos se omiten para que la ejecución local estándar no dependa de servicios externos.
 
 **PowerShell**
 
@@ -124,6 +154,43 @@ npm run e2e -- e2e/api-contracts.spec.ts
 Variable opcional:
 
 - `API_BASE_URL` para redirigir el endpoint de pruebas.
+
+Resultado esperado:
+
+- `GET /products` responde con estado `200` y un cuerpo JSON.
+- Las respuestas no contienen campos `password`, `token` ni `secret`.
+- `GET /cart` sin credenciales responde con estado `401` o `403`.
+
+#### Métricas web
+
+Script independiente de las suites de testing que recolecta muestras de latencia, estado HTTP, tamaño de respuesta, percentil 95, transferencia estimada y pérdida de paquetes ICMP.
+
+```bash
+npm run measure:web
+```
+
+Salida:
+
+- `test-results/web-performance.json`
+
+Parámetros opcionales:
+
+- `API_BASE_URL`: URL base del backend.
+- `MEASURE_ENDPOINT`: endpoint a medir; por defecto `/products`.
+- `MEASURE_SAMPLES`: número de solicitudes; requiere al menos `10`.
+- `PING_HOST`: host utilizado para la medición ICMP.
+
+### Flujo recomendado de validación
+
+```bash
+npm ci
+npm run build
+npm run test
+npx playwright install chromium
+npm run e2e
+```
+
+Si el backend está disponible, ejecutar adicionalmente la suite de contratos con `RUN_API_TESTS=true`.
 
 ### Configuración por entorno
 
@@ -189,15 +256,54 @@ npm run build
 
 Output folder: `dist/`
 
-### Test commands
+### Testing
+
+The testing strategy is divided into three independent levels:
+
+- **Unit tests** validate Angular units without requiring the backend.
+- **E2E tests** validate navigation, form validation and protected-route behavior in Chromium.
+- **API contract tests** validate real HTTP responses when a backend is available.
+
+| Level | Tooling | External dependency | Scope |
+| --- | --- | --- | --- |
+| Unit | Karma + Jasmine | No | Angular component and service behavior. |
+| E2E | Playwright + Chromium | No, mocked catalog responses | Browser-based functional flows. |
+| API contract | Playwright API Request | Yes, available backend | HTTP response and authorization contract. |
+
+E2E suites under `e2e/`:
+
+- `public-navigation.spec.ts`: catalog loading, product search and protected-route redirection without a session.
+- `authentication-validation.spec.ts`: email/password validation, invalid submission blocking and registration navigation.
+- `api-contracts.spec.ts`: product JSON response, sensitive-field checks and rejection of unauthenticated protected requests.
+
+#### Unit tests
+
+Focused on Angular component/service behavior and module integration using Karma/Jasmine, without requiring a running backend.
 
 ```bash
 npm run test
+```
+
+#### E2E tests
+
+Runs Playwright on Chromium to validate end-to-end frontend flows. Catalog responses are intercepted where needed so the suite remains deterministic locally.
+
+```bash
 npx playwright install chromium
 npm run e2e
 ```
 
-Optional API contract test (PowerShell):
+HTML report:
+
+```bash
+npm run e2e:report
+```
+
+#### Optional API contract test
+
+The contract suite is executed explicitly because it requires an available backend. Standard local E2E runs do not depend on external network services.
+
+PowerShell:
 
 ```powershell
 $env:RUN_API_TESTS = "true"
@@ -208,4 +314,34 @@ Optional variable:
 
 - `API_BASE_URL`
 
+Expected results:
 
+- `GET /products` returns status `200` and a JSON body.
+- Responses do not contain `password`, `token` or `secret` fields.
+- Unauthenticated `GET /cart` returns status `401` or `403`.
+
+#### Web metrics
+
+Collects HTTP/web performance evidence including latency samples, HTTP status, response size, p95 latency, estimated transfer rate and ICMP packet loss.
+
+```bash
+npm run measure:web
+```
+
+Output:
+
+- `test-results/web-performance.json`
+
+Optional parameters:
+
+- `API_BASE_URL`, `MEASURE_ENDPOINT`, `MEASURE_SAMPLES` and `PING_HOST`.
+
+Recommended validation flow:
+
+```bash
+npm ci
+npm run build
+npm run test
+npx playwright install chromium
+npm run e2e
+```
